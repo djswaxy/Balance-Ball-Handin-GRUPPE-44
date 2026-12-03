@@ -183,7 +183,10 @@ void Accelerometer::accelerometerThread()
             std::this_thread::sleep_for(std::chrono::microseconds(100));
         }
 
-        // Read acceleration and Convert to doubles (x,y,z)
+        // Read acceleration data
+        readAccel();
+
+        // Convert to doubles (x,y,z)
         double ax = (double)(((int16_t)(buffer[1] << 8 | buffer[0])) / BMI160_ACCEL_SENS);// * 9.81 if no work
         double ay = (double)(((int16_t)(buffer[3] << 8 | buffer[2])) / BMI160_ACCEL_SENS); // * 9.81 if no work
         double az = (double)(((int16_t)(buffer[5] << 8 | buffer[4])) / BMI160_ACCEL_SENS); // * 9.81 if no work
