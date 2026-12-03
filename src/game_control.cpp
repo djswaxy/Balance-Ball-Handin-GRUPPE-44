@@ -21,7 +21,7 @@ GameControl::GameControl(Display& display) : display(&display) {
 void GameControl::handleAccelerometer(const std::string& data) {
     const int speed = 2;
     double x, y, z;
-
+    double hysteresis = 0.25;
     /*
      * TODO:
      * Decode the message data
@@ -30,6 +30,38 @@ void GameControl::handleAccelerometer(const std::string& data) {
      * Draw display
      * Activity 5: publish 'boundary' messsage if ball out of screen
      */
+
+    // Decode message data
+    Message::decodeAccelerometerData(data, &x, &y, &z);
+    // Update gameState ball_x, ball_y according to accl values
+    
+    // if y > hys* -> x--
+    // if y < -hys* -> x++
+    // if x > hys* -> y--
+    // if x < -hys* -> y++
+    // abs(x) < hys* -> no change
+    // abs(y) < hys* -> no change
+
+
+    // fix this!!!
+    if (x > hysteresis) {
+        gameState.ball_y--;
+    }
+    else if (x < -hysteresis) {
+        gameState.ball_y++;
+    }
+    else if (y > hysteresis) {
+        gameState.ball_x--;
+    }
+    else if (y < -hysteresis) {
+        gameState.ball_x++;
+    }
+    else {}
+   
+    // Update gameState.score according to accl values
+    gameState.score += (std::abs(x) + std::abs(y))*100;
+
+    // Draw Display
 
 }
 

@@ -33,6 +33,7 @@ int main(int argc, char *argv[]) {
   // Create Publishers
   Accelerometer accl("/dev/spidev0.0");
   Button btn27("/dev/mygpio-but1", 27);
+  
 
   // Start Publisher threads
   std::thread t1([&accl]() { accl.accelerometerThread(); });
