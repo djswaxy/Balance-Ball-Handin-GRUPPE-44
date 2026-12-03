@@ -21,7 +21,7 @@ GameControl::GameControl(Display& display) : display(&display) {
 void GameControl::handleAccelerometer(const std::string& data) {
     const int speed = 2;
     double x, y, z;
-    double hysteresis = 0.25;
+    double hysteresis = 0.1;
     /*
      * TODO:
      * Decode the message data
@@ -69,7 +69,7 @@ void GameControl::handleAccelerometer(const std::string& data) {
     gameState.score += (std::abs(x) + std::abs(y))*100;
 
     // Draw Display
-
+    Display::drawDisplay(gameState);
 }
 
 void GameControl::handleButton(const std::string& data) {
@@ -95,7 +95,13 @@ void GameControl::handleButton(const std::string& data) {
 * Create handler for 'boundary' messages
 * Subtract score by 1000 if the data value is "1"
 */
-
+/*
+void GameControl::handleBoundary(const std::string& data) {
+    if (data == "1") {
+        gameState.score -= 1000;
+    }
+}
+*/
 
 void GameControl::onMessage(const Message& msg){
     if (msg.topic.compare("accl") == 0) {
