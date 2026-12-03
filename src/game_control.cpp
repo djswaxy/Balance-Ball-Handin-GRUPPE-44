@@ -45,16 +45,17 @@ void GameControl::handleAccelerometer(const std::string& data) {
 
     // fix this!!!
     if (x > hysteresis) {
-        gameState.ball_y--;
-    }
+    gameState.ball_y -= speed;
+    } 
     else if (x < -hysteresis) {
-        gameState.ball_y++;
+    gameState.ball_y += speed;
     }
-    else if (y > hysteresis) {
-        gameState.ball_x--;
-    }
+
+    if (y > hysteresis) {
+    gameState.ball_x -= speed;
+    } 
     else if (y < -hysteresis) {
-        gameState.ball_x++;
+    gameState.ball_x += speed;
     }
     else {if (std::abs(x) < hysteresis && std::abs(y) < hysteresis) {
         // No change
