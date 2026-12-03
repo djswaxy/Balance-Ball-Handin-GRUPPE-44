@@ -19,7 +19,7 @@ GameControl::GameControl(Display& display) : display(&display) {
 }
 
 void GameControl::handleAccelerometer(const std::string& data) {
-    const int speed = 2;
+    const int speed = 15;
     double x, y, z;
     double hysteresis = 0.1;
     /*
