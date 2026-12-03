@@ -21,7 +21,7 @@ void Accelerometer::initSPI(std::string path_name) {
     // from BMI160.cpp
     // Open SPI device
   fd = open(path_name.c_str(), O_RDWR);
-  if (fd < 0) { perror("open()"); return -1; }
+  if (fd < 0) { perror("open()"); throw std::runtime_error("open() failed"); }
 
   // Define SPI protocol settings
   uint8_t mode = SPI_MODE_0;
@@ -102,15 +102,13 @@ void Accelerometer::startAccel(void) {
   memset(&buffer,0,sizeof(buffer));
 
   if (writeReg(BMI160_CMD_REG, 0x11) < 0) {
-    std::cerr << "writeReg() failed\n";
+    std::cerr << "writeReg in startaccell() failed\n";
     close(fd);
-    return -1;
+    throw std::runtime_error("writeReg() failed");
   }
 
   // Sleep to allow gyro to start up
   usleep(10000);
-
-  return 0;
 }
 
 // Check if accelerometer data is available
@@ -126,10 +124,10 @@ bool Accelerometer::isAccelDataAvailable(void) {
   if (readReg(BMI160_STATUS_REG, 1) < 0) {
     std::cerr << "readReg() failed\n";
     close(fd);
-    return -1;
+    throw std::runtime_error("readReg() failed");
+    return false;
   }
-  return if((buffer[0] & 0b01000000) == 0b01000000);
-    
+  return ((buffer[0] & 0b01000000) == 0b01000000);
 }
 
 // Read accelerometer data (6 bytes)
@@ -144,10 +142,8 @@ void Accelerometer::readAccel(void) {
   if (readReg(BMI160_ACCEL_REG, 6) < 0) {
     std::cerr << "readReg() failed\n";
     close(fd);
-    return -1;
+     throw std::runtime_error("readReg() failed");
   }
-
-  return 0;
 }
 
 Accelerometer::Accelerometer(std::string path_name)
@@ -189,14 +185,14 @@ void Accelerometer::accelerometerThread()
 
         // Read acceleration and Convert to doubles (x,y,z)
         double ax = (double)(((int16_t)(buffer[1] << 8 | buffer[0])) / BMI160_ACCEL_SENS);// * 9.81 if no work
-        double ay = (double)(((int16_t)(buffer[3] << 8 | buffer[2])) / BMI160_ACCEL_SENS) // * 9.81 if no work
-        double az = (double)(((int16_t)(buffer[5] << 8 | buffer[4])) / BMI160_ACCEL_SENS) // * 9.81 if no work
+        double ay = (double)(((int16_t)(buffer[3] << 8 | buffer[2])) / BMI160_ACCEL_SENS); // * 9.81 if no work
+        double az = (double)(((int16_t)(buffer[5] << 8 | buffer[4])) / BMI160_ACCEL_SENS); // * 9.81 if no work
 
         // Encode data
-        std::string data = Message::encodeAccelerometerData(ax, ay, az);
+        std::string acceldata = Message::encodeAccelerometerData(ax, ay, az);
         // Create message & publish
          
-        auto message = std::make_unique<Message>("accl", data);
+        auto message = std::make_unique<Message>("accl", acceldata);
         Broker::getInstance().publish(std::move(message));
     }
 }
