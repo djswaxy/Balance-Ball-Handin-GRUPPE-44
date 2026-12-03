@@ -56,7 +56,14 @@ void GameControl::handleAccelerometer(const std::string& data) {
     else if (y < -hysteresis) {
         gameState.ball_x++;
     }
-    else {}
+    else {if (std::abs(x) < hysteresis && std::abs(y) < hysteresis) {
+        // No change
+    }
+    else {
+        // No change
+    }
+
+    }
    
     // Update gameState.score according to accl values
     gameState.score += (std::abs(x) + std::abs(y))*100;
@@ -72,6 +79,9 @@ void GameControl::handleButton(const std::string& data) {
     if (value == 0) 
     {
         std::cout << "RESET" << std::endl;
+        gameState.ball_x = ballCenterPosX;
+        gameState.ball_y = ballCenterPosY;
+        gameState.score = 0;
         /*
          * TODO:
          * Center ball
@@ -88,7 +98,12 @@ void GameControl::handleButton(const std::string& data) {
 
 
 void GameControl::onMessage(const Message& msg){
-
-    if (msg.topic.compare("btn") == 0)
+    if (msg.topic.compare("accl") == 0) {
+        handleAccelerometer(msg.data);
+    }
+        
+    else if (msg.topic.compare("btn") == 0) {
         handleButton(msg.data);
+    }
+       
 }
