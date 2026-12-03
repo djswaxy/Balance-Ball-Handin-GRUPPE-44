@@ -69,7 +69,8 @@ void GameControl::handleAccelerometer(const std::string& data) {
     gameState.score += (std::abs(x) + std::abs(y))*100;
 
     // Draw Display
-    Display::drawDisplay(gameState);
+    display->drawDisplay(gameState);
+    
 }
 
 void GameControl::handleButton(const std::string& data) {
