@@ -127,7 +127,7 @@ bool Accelerometer::isAccelDataAvailable(void) {
     throw std::runtime_error("readReg() failed");
     return false;
   }
-  return ((buffer[0] & 0b01000000) == 0b01000000);
+  return ((buffer[0] & 0b10000000) == 0b10000000);
 }
 
 // Read accelerometer data (6 bytes)
