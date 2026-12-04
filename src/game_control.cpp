@@ -28,7 +28,7 @@ void GameControl::handleAccelerometer(const std::string& data) {
      * Update gameState ball_x, ball_y according to accl values
      * Update gameState.score according to accl values
      * Draw display
-     * Activity 5: publish 'boundary' messsage if ball out of screen
+     * Activity 5: publish 'boundary' message if ball out of screen
      */
 
     // Decode message data
@@ -71,6 +71,13 @@ void GameControl::handleAccelerometer(const std::string& data) {
 
     // Draw Display
     display->drawDisplay(gameState);
+
+    // check if ball is out of screen
+    if (gameState.ball_x < 0 || gameState.ball_x > 127 || gameState.ball_y < 0 || gameState.ball_y > 31) {
+        // publish 'boundary' message
+        Message boundaryMsg("boundary", "1");
+        Broker::getInstance().publish(boundaryMsg);
+    }
     
 }
 
@@ -97,21 +104,26 @@ void GameControl::handleButton(const std::string& data) {
 * Create handler for 'boundary' messages
 * Subtract score by 1000 if the data value is "1"
 */
-/*
+
 void GameControl::handleBoundary(const std::string& data) {
     if (data == "1") {
         gameState.score -= 1000;
     }
 }
-*/
+
 
 void GameControl::onMessage(const Message& msg){
+    // accelerometer message
     if (msg.topic.compare("accl") == 0) {
         handleAccelerometer(msg.data);
     }
-        
+    // button message
     else if (msg.topic.compare("btn") == 0) {
         handleButton(msg.data);
+    }
+    // boundary message
+    else if (msg.topic.compare("boundary") == 0) {
+        handleBoundary(msg.data);
     }
        
 }

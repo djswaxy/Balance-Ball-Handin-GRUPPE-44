@@ -26,10 +26,12 @@ int main(int argc, char *argv[]) {
   auto gameCtrl = std::make_shared<GameControl>(display);
   Broker::getInstance().subscribe("accl", gameCtrl);
   Broker::getInstance().subscribe("btn", gameCtrl);
+  Broker::getInstance().subscribe("boundary", gameCtrl);
 
   auto logger = std::make_shared<Logger>();
   Broker::getInstance().subscribe("btn", logger);
   Broker::getInstance().subscribe("accl", logger);
+  Broker::getInstance().subscribe("boundary", logger);
 
 
   // Create Publishers
