@@ -40,23 +40,14 @@ irqreturn_t my_isr(int, void *but_id) {
     //flag = 1;
     wake_up(&wq); // Signal!!!
     
-
-
-    
     return IRQ_HANDLED;
-
 }
 
 static ssize_t mygpio_read(struct file *file, char __user *buf, size_t len, loff_t *off)
 {
     char kbuf[16]; // Buffer allocated in kernel
     int value = 0; // Value to be read from GPIO
-    //wait_event_interruptible(wq, flag==1); // Wait until woken up...	
-    //flag = 0; // Reset flag
-    // If flag == 1 then continue...
-    // Set value
-    //value = 23;
-    //int gpiod_get_value(const struct gpio_desc *desc)
+    
 
     int minor = iminor(file->f_inode);
 
