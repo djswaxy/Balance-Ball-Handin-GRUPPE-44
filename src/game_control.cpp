@@ -57,18 +57,9 @@ void GameControl::handleAccelerometer(const std::string& data) {
     else if (y < -hysteresis) {
     gameState.ball_x += speed;
     }
-    else {if (std::abs(x) < hysteresis && std::abs(y) < hysteresis) {
-        // No change
-    }
-    else {
-        // No change
-    }
-
-    }
    
     // Update gameState.score according to accl values
     gameState.score += (std::abs(x) + std::abs(y))*100;
-
 
 
      // check if ball is out of screen
@@ -113,11 +104,7 @@ void GameControl::handleButton(const std::string& data) {
 void GameControl::handleBoundary(const std::string& data) {
     if (data == "1") {
         gameState.score -= 1000;
-    }
-    else if (data == "0") {
-        // Do nothing
-    }
-    else {
+    } else if (data != "0") {
         std::cerr << "Invalid boundary data: " << data << std::endl;
     }
 }
