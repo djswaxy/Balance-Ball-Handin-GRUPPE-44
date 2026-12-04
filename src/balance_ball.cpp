@@ -33,11 +33,14 @@ int main(int argc, char *argv[]) {
   Broker::getInstance().subscribe("accl", logger);
   Broker::getInstance().subscribe("boundary", logger);
 
+  auto led = std::make_shared<Led>("/dev/mygpio-led2");
+  Broker::getInstance().subscribe("boundary", led);
+
 
   // Create Publishers
   Accelerometer accl("/dev/spidev0.0");
   Button btn27("/dev/mygpio-but1", 27);
-  Led led("/dev/mygpio-led2");
+  //Led led("/dev/mygpio-led2");
   
 
   // Start Publisher threads
