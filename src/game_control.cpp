@@ -69,8 +69,7 @@ void GameControl::handleAccelerometer(const std::string& data) {
     // Update gameState.score according to accl values
     gameState.score += (std::abs(x) + std::abs(y))*100;
 
-    // Draw Display
-    display->drawDisplay(gameState);
+
 
      // check if ball is out of screen
     if (gameState.ball_x < 0 || gameState.ball_x > 127 || gameState.ball_y < 0 || gameState.ball_y > 31) {
@@ -82,6 +81,9 @@ void GameControl::handleAccelerometer(const std::string& data) {
         auto boundarymsg = std::make_unique<Message>("boundary", "0");
         Broker::getInstance().publish(std::move(boundarymsg));
     }
+
+    // Draw Display
+    display->drawDisplay(gameState);
 }
 
 void GameControl::handleButton(const std::string& data) {
