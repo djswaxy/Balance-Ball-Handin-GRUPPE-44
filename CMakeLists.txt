@@ -21,6 +21,7 @@ add_executable(balance_ball
     src/SPIdriver.cpp
     src/game_control.cpp
     src/logger.cpp
+    src/led.cpp
 )
 
 # If I2Cdriver needs external libraries (e.g., -lrt), link them here:
