@@ -76,7 +76,7 @@ void GameControl::handleAccelerometer(const std::string& data) {
     if (gameState.ball_x < 0 || gameState.ball_x > 127 || gameState.ball_y < 0 || gameState.ball_y > 31) {
         // publish 'boundary' message
         auto boundarymsg = std::make_unique<Message>("boundary", "1");
-        Broker::getInstance().publish(boundarymsg);
+        Broker::getInstance().publish(std::move(boundarymsg));
     }
     
 }
