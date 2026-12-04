@@ -9,6 +9,7 @@
 #include <linux/interrupt.h>
 #include <linux/atomic.h> 
 
+
 #define DRIVER_NAME "mygpio" // Must start with "my"
 #define DEVICE_NAME "but0"   // Name of specific device
 
@@ -31,6 +32,7 @@ int buttons[6] = {0, 1, 2, 3, 4, 5};
 
 DECLARE_WAIT_QUEUE_HEAD(wq);
 
+// ISR for all button presses!!
 irqreturn_t my_isr(int, void *but_id) {
     int button_minor = *(int *)but_id;
     printk(KERN_ALERT "In ISR. Button pressed:  %d\n", button_minor);
@@ -172,6 +174,8 @@ static int mygpio_probe(struct platform_device *pdev)
 
     int err = 0;
     struct device *dev = &pdev->dev;
+
+    // create GPIO descriptors for buttons and LEDs using gpiod_get_index
     gpio_btn0 = gpiod_get_index(dev, "my", 0, GPIOD_IN); // 0 is the index in GPIO Tree file mygpio-dt.dts!!!
     gpio_btn1 = gpiod_get_index(dev, "my", 1, GPIOD_IN); // 1 is the index in GPIO Tree file mygpio-dt.dts!!!
     gpio_btn2 = gpiod_get_index(dev, "my", 2, GPIOD_IN); // 2 is the index in GPIO Tree file mygpio-dt.dts!!!
@@ -182,7 +186,10 @@ static int mygpio_probe(struct platform_device *pdev)
     gpio_led0 = gpiod_get_index(dev, "my", 6, GPIOD_OUT_LOW); // LED is index 7
     gpio_led1 = gpiod_get_index(dev, "my", 7, GPIOD_OUT_LOW); // LED is index 7
     gpio_led2 = gpiod_get_index(dev, "my", 8, GPIOD_OUT_LOW); // LED is index 7
+
+
     // Activity 3.2: Check that gpio_btn is non-zero
+    // error handling for buttons
     for (int i = 0; i < 6; i++) {
         if (IS_ERR(gpiod_get_index(dev, "my", i, GPIOD_IN))) {
             err = PTR_ERR(gpiod_get_index(dev, "my", i, GPIOD_IN));
@@ -190,6 +197,8 @@ static int mygpio_probe(struct platform_device *pdev)
             return err;
         }
     }
+
+    // error handling for the LEDs
     for (int i = 6; i < 9; i++) {
         if (IS_ERR(gpiod_get_index(dev, "my", i, GPIOD_OUT_LOW))) {
             err = PTR_ERR(gpiod_get_index(dev, "my", i, GPIOD_OUT_LOW));
@@ -229,13 +238,7 @@ static const struct of_device_id of_mygpio_platform_device_match[] = {
  	},
  };
 
-/* 
-    mygpio init
-    This is boiler-plate code for a character driver.
-    It allocates an available Major number and uses
-    only one Minor number, 0.
-    Creates a class and one device for minor number 0
-*/
+
 static int mygpio_init(void)
 {
     int ret;
@@ -284,7 +287,9 @@ static int mygpio_init(void)
     if(ret)
         goto cleanup_device;
 
+    // print info to dmesg
     printk(KERN_INFO "%s: loaded (major=%d)\n", DRIVER_NAME, MAJOR(dev_num));
+    // request the different IRQs for the buttons and register the ISR
     ret = request_irq(gpiod_to_irq(gpio_btn0), my_isr, IRQF_TRIGGER_FALLING,
                  "mygpio IRQ", &buttons[0]);
     ret = request_irq(gpiod_to_irq(gpio_btn1), my_isr, IRQF_TRIGGER_FALLING,
@@ -314,6 +319,7 @@ unregister_region:
 static void mygpio_exit(void)
 {
     // Exit cleanup is reverse-order from init!!!
+    // free the IRQs for the buttons and unregister the ISR
     free_irq(gpiod_to_irq(gpio_btn0), &buttons[0]);
     free_irq(gpiod_to_irq(gpio_btn1), &buttons[1]);
     free_irq(gpiod_to_irq(gpio_btn2), &buttons[2]);
@@ -321,7 +327,9 @@ static void mygpio_exit(void)
     free_irq(gpiod_to_irq(gpio_btn4), &buttons[4]);
     free_irq(gpiod_to_irq(gpio_btn5), &buttons[5]);
 
+    // Unregister the platform driver
     platform_driver_unregister(&mygpio_platform_driver);
+    // destroy devices properly after ISR removed
     device_destroy(mygpio_class, dev_num);
     device_destroy(mygpio_class, dev_num+1);
     device_destroy(mygpio_class, dev_num+2);
@@ -332,7 +340,7 @@ static void mygpio_exit(void)
     device_destroy(mygpio_class, dev_num+7);
     device_destroy(mygpio_class, dev_num+8);
 
-
+    // destroy class and cdev
     class_destroy(mygpio_class);
     cdev_del(&mygpio_cdev);
     unregister_chrdev_region(dev_num, 255);
@@ -344,5 +352,5 @@ module_init(mygpio_init);
 module_exit(mygpio_exit);
 
 MODULE_LICENSE("GPL");
-MODULE_AUTHOR("Peter HM <phm@ece.au.dk>");
-MODULE_DESCRIPTION("Minimal GPIO char driver");
+MODULE_AUTHOR("Emil Østberg <au792594@uni.au.dk>");
+MODULE_DESCRIPTION("Extended GPIO driver for buttons and LEDs");
