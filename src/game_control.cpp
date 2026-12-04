@@ -75,8 +75,8 @@ void GameControl::handleAccelerometer(const std::string& data) {
     // check if ball is out of screen
     if (gameState.ball_x < 0 || gameState.ball_x > 127 || gameState.ball_y < 0 || gameState.ball_y > 31) {
         // publish 'boundary' message
-        Message boundaryMsg("boundary", "1");
-        Broker::getInstance().publish(boundaryMsg);
+        auto boundarymsg = std::make_unique<Message>("boundary", "1");
+        Broker::getInstance().publish(boundarymsg);
     }
     
 }

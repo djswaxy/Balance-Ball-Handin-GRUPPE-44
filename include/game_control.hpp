@@ -10,6 +10,7 @@ class GameControl : public IConsumer
     GameState gameState;
     void handleAccelerometer(const std::string& data);
     void handleButton(const std::string& data);
+    void handleBoundary(const std::string& data);
 
 public:
     explicit GameControl(Display& display);
